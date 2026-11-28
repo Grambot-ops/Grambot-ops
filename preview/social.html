@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Repo social preview</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500&family=Fira+Code:wght@400;500&display=block">
+<style>
+  :root { --bg:#1b1b25; --fg:#d3d3dc; --muted:#9a9aab; --a:#b598f0; --b:#79cacf; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; width:1280px; height:640px; overflow:hidden; background:var(--bg); }
+  .card { position:relative; width:1280px; height:640px; padding:64px 72px;
+    background:
+      radial-gradient(ellipse 60% 70% at 78% 50%, #2a2738 0%, transparent 70%),
+      linear-gradient(#ffffff08 1px, transparent 1px) 0 0/64px 64px,
+      linear-gradient(90deg, #ffffff08 1px, transparent 1px) 0 0/64px 64px,
+      var(--bg);
+    display:flex; flex-direction:column; color:var(--fg); }
+  canvas { position:absolute; right:0; top:0; width:600px; height:640px; }
+  .top { display:flex; align-items:center; gap:14px; font:500 22px "Fira Code", monospace; color:var(--muted); position:relative; }
+  .content { position:relative; margin-top:auto; max-width:700px; display:grid; gap:22px; }
+  h1 { margin:0; font:700 84px/1 "Space Grotesk", sans-serif; letter-spacing:-0.02em; color:#e4e4ec; overflow-wrap:anywhere; }
+  p { margin:0; font:400 28px/1.4 Inter, sans-serif; color:var(--fg); }
+  .icons { display:flex; gap:12px; }
+  .icons img { height:56px; }
+  .foot { position:relative; margin-top:40px; font:400 21px "Fira Code", monospace; color:var(--muted); display:flex; align-items:center; gap:12px; }
+  .foot i { width:9px; height:9px; border-radius:50%; background:var(--b); display:inline-block; }
+</style>
+</head>
+<body>
+<div class="card">
+  <canvas id="c" width="1200" height="1280"></canvas>
+  <div class="top">
+    <svg width="34" height="34" viewBox="0 0 32 32" fill="none"><path d="M5 24.5 V14 a4.25 4.25 0 0 1 8.5 0 V24.5 M13.5 14 a4.25 4.25 0 0 1 8.5 0 V24.5" stroke="#d3d3dc" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26.4" cy="22.9" r="2.2" fill="#79cacf"/></svg>
+    <span>Grambot-ops /</span>
+  </div>
+  <div class="content">
+    <h1 id="name"></h1>
+    <p id="desc"></p>
+    <div class="icons" id="icons"></div>
+  </div>
+  <div class="foot"><i></i><span id="url"></span></div>
+</div>
+<script>
+  const q = new URLSearchParams(location.search);
+  document.getElementById("name").textContent = q.get("name");
+  document.getElementById("desc").textContent = q.get("desc");
+  document.getElementById("url").textContent = "github.com/Grambot-ops/" + q.get("name");
+  for (const i of q.get("icons").split(",")) {
+    const img = document.createElement("img");
+    img.src = "https://skillicons.dev/icons?i=" + i + "&theme=dark";
+    document.getElementById("icons").appendChild(img);
+  }
+  // Lorenz butterfly, same system and view as the site and the profile banner.
+  const S = 10, R = 28, B = 8 / 3, DT = 0.0065;
+  const f = (p) => [S * (p[1] - p[0]), p[0] * (R - p[2]) - p[1], p[0] * p[1] - B * p[2]];
+  const step = (p) => {
+    const k1 = f(p), a = (k, h) => p.map((v, i) => v + k[i] * h);
+    const k2 = f(a(k1, DT / 2)), k3 = f(a(k2, DT / 2)), k4 = f(a(k3, DT));
+    return p.map((v, i) => v + DT / 6 * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]));
+  };
+  const run = (x0) => { let p = [x0, 0, 0]; for (let i = 0; i < 4350; i++) p = step(p); const out = []; for (let i = 0; i < 2300; i++) { p = step(p); out.push(p); } return out; };
+  const yaw = -0.68, pitch = 0.16, cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const ctx = document.getElementById("c").getContext("2d");
+  const proj = ([x, y, z]) => {
+    const rx = x * cy - y * sy, ry = x * sy + y * cy, cz = z - 25;
+    const rz = cz * cp - ry * sp, depth = ry * cp + cz * sp, k = 115 / (115 + depth * 0.55);
+    return [600 + rx * 22 * k, 640 - rz * 22 * k];
+  };
+  const draw = (pts, color, width) => {
+    ctx.lineWidth = width; ctx.lineJoin = "round"; ctx.strokeStyle = color; ctx.shadowColor = color; ctx.shadowBlur = 14;
+    ctx.beginPath(); pts.forEach((p, i) => { const [x, y] = proj(p); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke();
+    const [hx, hy] = proj(pts[pts.length - 1]);
+    ctx.fillStyle = "#f8f6ff"; ctx.beginPath(); ctx.arc(hx, hy, 7, 0, 7); ctx.fill();
+  };
+  draw(run(0.1), "rgba(181,152,240,0.85)", 4);
+  draw(run(0.1 + 1e-5), "rgba(121,202,207,0.85)", 4);
+  document.fonts.ready.then(() => document.body.dataset.ready = "1");
+</script>
+</body>
+</html>

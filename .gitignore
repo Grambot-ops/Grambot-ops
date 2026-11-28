@@ -1,2 +1,7 @@
 preview/*
 !preview/build.sh
+!preview/social.html
+!preview/social.mjs
+!preview/shot.mjs
+!preview/package.json
+!preview/bun.lock
