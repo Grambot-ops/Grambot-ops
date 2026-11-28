@@ -3,7 +3,8 @@
 # ///
 """Rewrite the "Recently shipped" block in README.md from public GitHub activity.
 
-Lists the latest non-merge commit of public repos updated in the last six months.
+Lists public repos with work in the last six months: name, description and the date of
+the latest real commit. Commit messages themselves are not shown.
 Only the standard library is used. Set GITHUB_TOKEN to avoid the low anonymous
 rate limit (the workflow passes the built-in token).
 
@@ -40,9 +41,8 @@ def get(path: str):
 
 
 def escape(text: str) -> str:
-    """Keep commit subjects from breaking the Markdown around them."""
-    text = re.sub(r"([\\`*_\[\]<>|])", r"\\\1", text)
-    return text if len(text) <= 90 else text[:87].rstrip() + "…"
+    """Keep descriptions from breaking the Markdown around them."""
+    return re.sub(r"([\\`*_\[\]<>|])", r"\\\1", text)
 
 
 def latest_commit(repo: dict) -> dict | None:
@@ -60,9 +60,8 @@ def render(items: list[dict]) -> str:
     for it in items:
         repo = it["repo"]
         date = it["when"].strftime("%d %b %Y")
-        lines.append(
-            f"- **[{repo['name']}]({repo['html_url']})** · [{escape(it['subject'])}]({it['url']}) · <sub>{date}</sub>"
-        )
+        about = f" · {escape(repo['description'])}" if repo.get("description") else ""
+        lines.append(f"- **[{repo['name']}]({repo['html_url']})**{about} · <sub>updated {date}</sub>")
     return "\n".join(lines)
 
 

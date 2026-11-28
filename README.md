@@ -84,8 +84,8 @@ How I work: fix first, find the root cause, fix the fix, then share it with the 
 ## Recently shipped
 
 <!-- recent:start -->
-- **[PersonaForge](https://github.com/Grambot-ops/PersonaForge)** · [Make grow + rest the butterfly behaviour; remove the design preview panel](https://github.com/Grambot-ops/PersonaForge/commit/65bb4961d2e8c03c17f267aa0d3f8ab6c7f9a17c) · <sub>28 Nov 2026</sub>
-- **[RAG-Tutorial](https://github.com/Grambot-ops/RAG-Tutorial)** · [0.1 workspace is done](https://github.com/Grambot-ops/RAG-Tutorial/commit/8f1384fd48c933c024f5d8c48e47eb08891b882d) · <sub>01 Nov 2026</sub>
+- **[RAG-Tutorial](https://github.com/Grambot-ops/RAG-Tutorial)** · Learn RAG by building it in Rust: long-context, hybrid vector search with reranking, and multimodal, all running locally in Docker. · <sub>updated 28 Nov 2026</sub>
+- **[PersonaForge](https://github.com/Grambot-ops/PersonaForge)** · Source of mmt-labs.be: React 19 + Vite portfolio, pre-rendered, bilingual (EN/NL), deployed to GitHub Pages through Actions. · <sub>updated 28 Nov 2026</sub>
 <!-- recent:end -->
 
 <sub>This list updates itself every day through a GitHub Action in this repo.</sub>
